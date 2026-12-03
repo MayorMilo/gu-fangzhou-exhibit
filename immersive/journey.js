@@ -6,7 +6,7 @@
   $('home').href = 'index.html' + draftSuffix; $('cites').href = citeUrl;
 
   var scenes = cards.map(function(c){
-    var s = Depth.create(c.image, c.caption || c.title, 0.66);
+    var s = Depth.create(c.image, c.caption || c.title, c.title, 0.68);
     $('world').appendChild(s.el); return s;
   });
 
@@ -15,7 +15,7 @@
 
   function fit(){      // trim the body only if the text block would collide with the top bar or the controls
     var b = $('iBody'), phone = innerWidth <= 760;
-    var max = phone ? innerHeight * 0.42 : innerHeight - 170;
+    var max = phone ? innerHeight * 0.56 : innerHeight - 170;
     for(var l = 18; l >= 2; l--){ b.style.webkitLineClamp = l; if($('copy').offsetHeight <= max) break; }
   }
   var swapTimer;
