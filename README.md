@@ -20,3 +20,11 @@ Cards with an empty `source` show an "Unverified draft" tag; fill in the Source 
 
 ## Controls
 Scroll / swipe / arrow keys advance the timeline; scrolling back from card 1 returns to the title page.
+
+## Immersive version (`immersive/`)
+A second, full-screen take on the same content: `immersive/index.html`. Each photo is split into a cutout and a filled-in backdrop so it can lift off and move in parallax.
+Text comes from `js/content.js` as usual. **After changing images**, rebuild the layers (macOS 14+, runs entirely on your Mac):
+```bash
+node tools/make_layers.mjs
+```
+Until you do, a changed image simply shows flat. Enhancement is resampling, noise reduction and sharpening only; no generative AI redraws the historical photos.

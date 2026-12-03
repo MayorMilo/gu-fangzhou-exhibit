@@ -40,6 +40,10 @@ html,body{overflow:auto;height:auto}
   function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text) e.textContent = text; return e; }
   document.getElementById('back').href = 'timeline.html' + draftSuffix + '#end';
   document.getElementById('home').href = 'index.html' + draftSuffix;
+  if(/[?&]from=immersive\b/.test(location.search)){          // send readers back to the version they came from
+    document.getElementById('back').href = 'immersive/journey.html' + draftSuffix + '#end';
+    document.getElementById('home').href = 'immersive/index.html' + draftSuffix;
+  }
   var refs = DATA.references || [], list = document.getElementById('refs');
   if(!refs.length) list.appendChild(el('li','empty','No references added yet.'));
   refs.forEach(function(r){
@@ -57,7 +61,7 @@ html,body{overflow:auto;height:auto}
   var cr = document.getElementById('credits');
   DATA.timeline.cards.forEach(function(c, i){
     var li = el('li','ref'), n = el('span','num', String(i + 1));
-    var a = el('a','t', c.title); a.href = 'timeline.html' + draftSuffix + '#' + (i + 1);
+    var a = el('a','t', c.title); a.href = (/[?&]from=immersive\b/.test(location.search) ? 'immersive/journey.html' : 'timeline.html') + draftSuffix + '#' + (i + 1);
     li.appendChild(n); li.appendChild(a);
     var m = el('span','meta', [c.year, c.caption, c.source ? 'Source: ' + c.source : ''].filter(Boolean).join(' · '));
     m.style.textIndent = '0'; m.style.paddingLeft = '1.6rem'; li.appendChild(m);

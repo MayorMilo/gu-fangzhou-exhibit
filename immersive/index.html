@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gu Fangzhou — Immersive Exhibit</title>
+<link rel="stylesheet" href="immersive.css">
+</head>
+<body>
+<main class="world" id="world"></main>
+<div class="copy" id="copy"><div class="inner">
+  <h1 id="name"></h1>
+  <p class="zh" id="nameZh"></p>
+  <p class="dates" id="dates"></p>
+</div></div>
+<nav class="top"><span></span><a id="classic" href="../index.html">Classic view</a></nav>
+<button class="cue" id="cue" aria-label="Enter the journey"><svg width="22" height="34" viewBox="0 0 22 34" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 2v28M3 22l8 9 8-9"/></svg></button>
+<script src="../js/content.js"></script>
+<script src="../js/data.js"></script>
+<script src="layers/manifest.js"></script>
+<script src="scene.js"></script>
+<script>
+(function(){
+  var site = DATA.site, $ = function(id){ return document.getElementById(id); };
+  $('name').textContent = site.name; $('nameZh').textContent = site.nameZh || ''; $('dates').textContent = site.dates;
+  $('classic').href = '../index.html' + draftSuffix;
+  var s = Depth.create(site.portrait, 'Portrait of ' + site.name, 0.68);
+  s.fill = true;
+  $('world').appendChild(s.el); Depth.load(s);
+  function layout(){ Depth.phoneClass(); Depth.place(s); }
+  window.addEventListener('resize', layout); layout();
+
+  var last = performance.now();
+  (function frame(now){
+    var dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+    Depth.ease(dt); Depth.pose(s, 0, dt);
+    // the words float on their own plane, so moving the mouse shows the depth between them and Gu
+    var p = Depth.pointer, c = $('copy');
+    var base = document.body.classList.contains('phone') ? '' : 'translateY(-50%) ';
+    c.style.transform = base + 'perspective(900px) translate3d(' + (-p.x * 22) + 'px,' + (-p.y * 12) + 'px,0) rotateY(' + (p.x * 7) + 'deg) rotateX(' + (-p.y * 4) + 'deg)';
+    requestAnimationFrame(frame);
+  })(last);
+
+  var going = false, ty = null;
+  function enter(){
+    if(going) return; going = true; document.body.classList.add('leaving');
+    setTimeout(function(){ location.href = 'journey.html' + draftSuffix; }, 450);
+  }
+  window.addEventListener('wheel', function(e){ if(e.deltaY > 25) enter(); }, {passive:true});
+  window.addEventListener('touchstart', function(e){ ty = e.touches[0].clientY; }, {passive:true});
+  window.addEventListener('touchmove', function(e){ if(ty !== null && ty - e.touches[0].clientY > 30) enter(); }, {passive:true});
+  window.addEventListener('keydown', function(e){ if(['ArrowDown','ArrowRight','PageDown',' ','Enter'].indexOf(e.key) > -1 && e.target.tagName !== 'A'){ e.preventDefault(); enter(); } });
+  $('cue').addEventListener('click', enter);
+  window.addEventListener('pageshow', function(){ going = false; document.body.classList.remove('leaving'); });
+})();
+</script>
+</body>
+</html>
