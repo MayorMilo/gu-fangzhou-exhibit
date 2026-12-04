@@ -13,7 +13,6 @@
   <p class="zh" id="nameZh"></p>
   <p class="dates" id="dates"></p>
 </div></div>
-<nav class="top"><span></span><a id="classic" href="../index.html">Classic view</a></nav>
 <button class="cue" id="cue" aria-label="Enter the journey"><svg width="22" height="34" viewBox="0 0 22 34" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 2v28M3 22l8 9 8-9"/></svg></button>
 <script src="../js/content.js?v=6"></script>
 <script src="../js/data.js?v=6"></script>
@@ -23,7 +22,6 @@
 (function(){
   var site = DATA.site, $ = function(id){ return document.getElementById(id); };
   $('name').textContent = site.name; $('nameZh').textContent = site.nameZh || ''; $('dates').textContent = site.dates;
-  $('classic').href = '../index.html' + draftSuffix;
   var s = Depth.create(site.portrait, 'Portrait of ' + site.name, 'portrait', 0.7);
   $('world').appendChild(s.el); Depth.load(s);
   function layout(){ Depth.phoneClass(); Depth.place(s); }
