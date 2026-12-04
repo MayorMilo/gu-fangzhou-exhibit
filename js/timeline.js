@@ -12,6 +12,7 @@
   $('home').href = 'index.html' + draftSuffix;
   $('cites').href = 'citations.html' + draftSuffix;
 
+  var narr = window.Narration ? Narration.create({base: '', cards: cards, site: DATA.site, button: $('narr')}) : null;
   var els = [], ticks = [];
   var S, BIG, GAP, CX, mobile;
   cards.forEach(function(c, i){
@@ -81,6 +82,7 @@
     $('count').textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
     $('prev').disabled = false; $('next').disabled = false;
     var c = cards[idx];
+    if(narr) narr.cue(idx);
     var by = $('bigYear'); by.classList.add('swap');
     setTimeout(function(){ by.textContent = c.year; by.classList.remove('swap'); }, first ? 0 : 120);
     function fill(){
@@ -117,7 +119,7 @@
     clearTimeout(armTimer); armTimer = setTimeout(disarm, 2200);
   }
   function exitTo(kind){
-    document.body.classList.add('leaving');
+    document.body.classList.add('leaving'); if(narr) narr.stop();
     setTimeout(function(){ location.href = (kind === 'end' ? 'citations.html' : 'index.html') + draftSuffix; }, 450);
   }
   function disarm(){ armed = null; $('leaveHint').classList.remove('on'); }

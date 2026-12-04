@@ -73,3 +73,15 @@ body.leaving{opacity:0;transition:opacity .5s ease}
 @media (max-height:700px){.info h2{font-size:clamp(1.4rem,3vw,2.2rem);margin-bottom:.6rem}.info .cap{margin-top:.8rem}.info .back{margin-top:.8rem;padding:.6rem 1.1rem}.info .draft{margin-top:.5rem}}
 .info.compact .cap{display:none}.info.compact h2{font-size:1.3rem;margin-bottom:.4rem}.info.compact .draft,.info.compact .back{margin-top:.5rem}
 .info .back.alt{background:none;color:var(--ink);border:1px solid var(--line);margin-left:.6rem}.info .back.alt:hover{border-color:var(--ink);background:none}
+
+/* narration */
+.narr{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+.narr .x{display:none}
+.narr.off .w1,.narr.off .w2{display:none}
+.narr.off .x{display:inline}
+.narr.speaking .w1{animation:narrw 1.2s ease-in-out infinite}
+.narr.speaking .w2{animation:narrw 1.2s ease-in-out .3s infinite}
+@keyframes narrw{50%{opacity:.25}}
+.narr-pill{position:fixed;z-index:50;left:50%;bottom:5.2rem;transform:translateX(-50%);font:inherit;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;padding:.7rem 1.2rem;border-radius:2rem;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.narr.speaking .w1,.narr.speaking .w2{animation:none}}
+.narr-pill{background:var(--ink);color:var(--bg);border:0}

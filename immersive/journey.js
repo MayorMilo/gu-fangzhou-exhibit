@@ -10,6 +10,7 @@
     $('world').appendChild(s.el); return s;
   });
 
+  var narr = window.Narration ? Narration.create({base: '../', cards: cards, site: DATA.site, button: $('narr')}) : null;
   var pos = 0, target = 0, shown = -1;
   function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
 
@@ -22,6 +23,7 @@
   function setActive(idx){
     var first = shown < 0; shown = idx;
     var c = cards[idx];
+    if(narr) narr.cue(idx);
     $('count').textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
     $('copy').classList.add('swap'); $('year').classList.add('swap');
     clearTimeout(swapTimer);
@@ -53,7 +55,7 @@
   var armed = null, armTimer, over = 0, overCool = 0, g0 = null, snapTimer;
   function disarm(){ armed = null; $('hint').classList.remove('on'); }
   function exitTo(kind){
-    document.body.classList.add('leaving');
+    document.body.classList.add('leaving'); if(narr) narr.stop();
     setTimeout(function(){ location.href = kind === 'end' ? citeUrl : 'index.html' + draftSuffix; }, 450);
   }
   function tryExit(kind){

@@ -44,3 +44,16 @@ a:focus-visible,button:focus-visible{outline:2px solid #e6d5ad;outline-offset:3p
 .phone .copy h1{font-size:3.2rem}
 .phone .top,.phone .hud{padding-left:1.2rem;padding-right:1.2rem}
 @media (prefers-reduced-motion:reduce){.cue{animation:none}.copy .inner{transition:none}}
+
+/* narration */
+.narr{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+.narr .x{display:none}
+.narr.off .w1,.narr.off .w2{display:none}
+.narr.off .x{display:inline}
+.narr.speaking .w1{animation:narrw 1.2s ease-in-out infinite}
+.narr.speaking .w2{animation:narrw 1.2s ease-in-out .3s infinite}
+@keyframes narrw{50%{opacity:.25}}
+.narr-pill{position:fixed;z-index:50;left:50%;bottom:5.2rem;transform:translateX(-50%);font:inherit;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;padding:.7rem 1.2rem;border-radius:2rem;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.narr.speaking .w1,.narr.speaking .w2{animation:none}}
+.narr-pill{background:rgba(0,0,0,.72);color:#fff;border:1px solid rgba(255,255,255,.45)}
+.narr-pill:hover{border-color:#fff}

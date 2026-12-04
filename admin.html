@@ -120,6 +120,7 @@ textarea{min-height:110px;resize:vertical}
     box.appendChild(el('h2',{text:'Title page'}));
     siteFields.forEach(function(f){ field(f[1], data.site, f[0]).forEach(function(x){ box.appendChild(x); }); });
     imageField(data.site,'portrait').forEach(function(x){ box.appendChild(x); });
+    field('Narration intro (read aloud before the first card)', data.site, 'narrationIntro', true).forEach(function(x){ box.appendChild(x); });
     $('heading').value = data.timeline.heading || '';
   }
   $('heading').addEventListener('input', function(){ data.timeline.heading = $('heading').value; save(); });
@@ -138,6 +139,7 @@ textarea{min-height:110px;resize:vertical}
       field('Body text', c, 'body', true).forEach(function(x){ it.appendChild(x); });
       imageField(c,'image').forEach(function(x){ it.appendChild(x); });
       field('Image caption', c, 'caption').forEach(function(x){ it.appendChild(x); });
+      field('Image description (read aloud by the narration)', c, 'describe', true).forEach(function(x){ it.appendChild(x); });
       field('Source / citation', c, 'source').forEach(function(x){ it.appendChild(x); });
       wrap.appendChild(it);
     });
@@ -159,7 +161,7 @@ textarea{min-height:110px;resize:vertical}
     var t = a[i]; a[i] = a[j]; a[j] = t; save(); renderCards();
   }
   $('add').addEventListener('click', function(){
-    data.timeline.cards.push({year:'Year',title:'New card',body:'',image:'assets/reflection.svg',caption:'',source:''});
+    data.timeline.cards.push({year:'Year',title:'New card',body:'',image:'assets/reflection.svg',caption:'',describe:'',source:''});
     save(); renderCards(); window.scrollTo(0, document.body.scrollHeight);
   });
   $('preview').addEventListener('click', function(){ save(); window.open('timeline.html?draft','_blank'); });
