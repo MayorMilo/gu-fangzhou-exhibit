@@ -57,3 +57,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #e6d5ad;outline-offset:3p
 @media (prefers-reduced-motion:reduce){.narr.speaking .w1,.narr.speaking .w2{animation:none}}
 .narr-pill{background:rgba(0,0,0,.72);color:#fff;border:1px solid rgba(255,255,255,.45)}
 .narr-pill:hover{border-color:#fff}
+.narr-prompt{display:inline-flex;gap:.6rem;margin-top:1.6rem;padding:.65rem 1.1rem;border-radius:2rem;font:inherit;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;cursor:pointer}
+.narr-prompt{pointer-events:auto;background:rgba(0,0,0,.3);color:#fff;border:1px solid rgba(255,255,255,.4);text-shadow:none}
+.narr-prompt:hover,.narr-prompt[aria-pressed="true"]{border-color:#fff}

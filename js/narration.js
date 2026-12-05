@@ -32,7 +32,7 @@ window.Narration = (function(){
   function create(o){
     var base = o.base || '', cards = o.cards, site = o.site || {}, btn = o.button;
     var clips = window.NARRATION_AUDIO || {};
-    var on = localStorage.getItem(KEY) !== 'off';
+    var on = localStorage.getItem(KEY) === 'on';          // off until the visitor turns it on
     var audio = new Audio(); audio.preload = 'auto';
     var queue = [], current = -1, timer = null, playing = false, blocked = false, synth = window.speechSynthesis;
     var pill = document.createElement('button');
@@ -44,7 +44,7 @@ window.Narration = (function(){
     function setUI(){
       if(!btn) return;
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btn.setAttribute('aria-label', on ? 'Narration on (N to mute)' : 'Narration off (N to turn on)');
+      btn.setAttribute('aria-label', on ? 'Narration on (N to mute)' : 'Play narration (N)');
       btn.title = btn.getAttribute('aria-label');
       btn.classList.toggle('off', !on);
       btn.classList.toggle('speaking', on && playing);
@@ -113,6 +113,23 @@ window.Narration = (function(){
     setUI();
     return {cue: cue, stop: stopAll, toggle: toggle};
   }
-  api.create = create;
+  /* the title pages: a button that turns narration on (or off) for the exhibit ahead */
+  function prompt(btn){
+    function setUI(){
+      var on = localStorage.getItem(KEY) === 'on';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.classList.toggle('off', !on);
+      btn.querySelector('span').textContent = on ? 'Audio narration on' : 'Turn on audio narration';
+    }
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var on = localStorage.getItem(KEY) !== 'on';
+      localStorage.setItem(KEY, on ? 'on' : 'off');
+      if(on) sessionStorage.removeItem(INTRO);       // the instructions play when the exhibit starts
+      setUI();
+    });
+    setUI();
+  }
+  api.create = create; api.prompt = prompt;
   return api;
 })();
