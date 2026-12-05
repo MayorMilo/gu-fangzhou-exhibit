@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gu Fangzhou — A Digital Exhibit</title>
 <meta name="description" content="A digital exhibit on Gu Fangzhou, the virologist known as the father of the polio vaccine in China.">
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/a11y.css?v=1">
+<script src="js/a11y.js?v=1"></script>
 </head>
 <body>
 <main class="title-page" id="title">
@@ -22,9 +24,10 @@
     <svg width="22" height="34" viewBox="0 0 22 34" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 2v28M3 22l8 9 8-9"/></svg>
   </button>
 </main>
-<script src="js/content.js?v=9"></script>
+<script src="js/content.js?v=10"></script>
 <script src="js/data.js?v=9"></script>
-<script src="js/narration.js?v=3"></script>
+<script src="js/narration-audio.js?v=2"></script>
+<script src="js/narration.js?v=4"></script>
 <script>
 (function(){
   var s = DATA.site;
@@ -34,17 +37,19 @@
   var p = document.getElementById('portrait'); p.src = s.portrait;
   if(!s.nameZh) document.getElementById('nameZh').hidden = true;
 
-  Narration.prompt(document.getElementById('narrPrompt'));
+  A11y.menu();
+  var narr = Narration.create({base: '', cards: [], site: s, button: document.getElementById('narrPrompt'), title: true});
+  narr.cue(-1);
   var going = false, acc = 0, touchY = null;
   function enter(){
     if(going) return; going = true;
-    document.body.classList.add('leaving');
+    document.body.classList.add('leaving'); narr.stop();
     setTimeout(function(){ location.href = 'timeline.html' + draftSuffix; }, 450);
   }
   window.addEventListener('wheel', function(e){ acc += e.deltaY; if(acc > 30) enter(); if(acc < -200) acc = 0; }, {passive:true});
   window.addEventListener('touchstart', function(e){ touchY = e.touches[0].clientY; }, {passive:true});
   window.addEventListener('touchmove', function(e){ if(touchY !== null && touchY - e.touches[0].clientY > 30) enter(); }, {passive:true});
-  window.addEventListener('keydown', function(e){ if(e.target.id === 'narrPrompt' && (e.key === ' ' || e.key === 'Enter')) return; if(['ArrowDown','PageDown',' ','Enter','ArrowRight'].indexOf(e.key) > -1){ e.preventDefault(); enter(); } });
+  window.addEventListener('keydown', function(e){ if((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('#narrPrompt, .a11y-menu')) return; if(['ArrowDown','PageDown',' ','Enter','ArrowRight'].indexOf(e.key) > -1){ e.preventDefault(); enter(); } });
   document.getElementById('cue').addEventListener('click', enter);
   window.addEventListener('pageshow', function(){ going = false; acc = 0; document.body.classList.remove('leaving'); });
 })();

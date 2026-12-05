@@ -1,7 +1,9 @@
 /* Shared by the immersive pages: builds a layered scene (extended backdrop plate + depth layers) from one picture and poses it.
    The layers come from tools/make_layers.mjs (immersive/layers/manifest.js); a picture without layers is shown flat. */
 window.Depth = (function(){
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function still(){ return window.A11y ? A11y.still() : !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  var reduce = still();
+  window.addEventListener('a11ychange', function(){ reduce = api.reduce = still(); });
   var pointer = {x:0, y:0, tx:0, ty:0, moved:-1e9};        // -1..1, eased
   window.addEventListener('pointermove', function(e){
     if(reduce || e.pointerType === 'touch') return;
@@ -114,6 +116,7 @@ window.Depth = (function(){
 
   function ease(dt){
     var now = performance.now();
+    if(reduce){ pointer.x = pointer.y = pointer.tx = pointer.ty = 0; return; }
     if(!reduce && now - pointer.moved > 3000){              // no mouse (phones, or resting): drift slowly so the depth still reads
       var t = now / 1000;
       pointer.tx = Math.sin(t * 0.33) * 0.45; pointer.ty = Math.sin(t * 0.21 + 1) * 0.3;
@@ -135,5 +138,6 @@ window.Depth = (function(){
   }
   if(document.body) grain(); else document.addEventListener('DOMContentLoaded', grain);
 
-  return {create: create, load: load, place: place, pose: pose, ease: ease, pointer: pointer, reduce: reduce, phoneClass: phoneClass};
+  var api = {create: create, load: load, place: place, pose: pose, ease: ease, pointer: pointer, reduce: reduce, phoneClass: phoneClass};
+  return api;
 })();

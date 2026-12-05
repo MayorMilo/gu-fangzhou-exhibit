@@ -84,7 +84,13 @@ body.leaving{opacity:0;transition:opacity .5s ease}
 .narr-pill{position:fixed;z-index:50;left:50%;bottom:5.2rem;transform:translateX(-50%);font:inherit;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;padding:.7rem 1.2rem;border-radius:2rem;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.narr.speaking .w1,.narr.speaking .w2{animation:none}}
 .narr-pill{background:var(--ink);color:var(--bg);border:0}
-.narr-prompt{display:inline-flex;gap:.6rem;margin-top:1.6rem;padding:.65rem 1.1rem;border-radius:2rem;font:inherit;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;cursor:pointer}
+.narr-prompt{display:inline-flex;gap:.6rem;white-space:nowrap;margin-top:1.6rem;padding:.65rem 1.1rem;border-radius:2rem;font:inherit;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;cursor:pointer}
 .narr-prompt{background:none;color:var(--ink);border:1px solid var(--line)}
 .narr-prompt:hover,.narr-prompt[aria-pressed="true"]{border-color:var(--ink)}
 .hero .narr-prompt{order:3;margin-top:0}
+/* "Read full text" */
+.info .more{pointer-events:auto;margin-top:.5rem;padding:.25rem 0;background:none;border:0;border-bottom:1px solid currentColor;color:var(--accent);font:inherit;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+.info .more:hover{color:var(--ink)}
+.info.expanded{top:5rem;bottom:5.5rem;z-index:25;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;background:rgba(247,245,240,.97);padding:1.4rem 1.8rem;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.info.expanded p.body{display:block}
+.info.expanded .cap{display:block}

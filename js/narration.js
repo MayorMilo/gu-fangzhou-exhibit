@@ -34,18 +34,19 @@ window.Narration = (function(){
     var clips = window.NARRATION_AUDIO || {};
     var on = localStorage.getItem(KEY) === 'on';          // off until the visitor turns it on
     var audio = new Audio(); audio.preload = 'auto';
-    var queue = [], current = -1, timer = null, playing = false, blocked = false, synth = window.speechSynthesis;
+    var queue = [], current = null, timer = null, playing = false, blocked = false, synth = window.speechSynthesis;
     var pill = document.createElement('button');
     pill.className = 'narr-pill'; pill.type = 'button'; pill.hidden = true;
     pill.innerHTML = '<span aria-hidden="true">▶</span> Play narration';
     document.body.appendChild(pill);
 
     function itemFor(idx){ return text(cardParts(cards[idx], idx === cards.length - 1)); }
+    var label = btn && btn.querySelector('span');      // the title pages' button says what it does in words
     function setUI(){
       if(!btn) return;
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btn.setAttribute('aria-label', on ? 'Narration on (N to mute)' : 'Play narration (N)');
-      btn.title = btn.getAttribute('aria-label');
+      if(label) label.textContent = on ? 'Audio narration on' : 'Turn on audio narration';
+      else { btn.setAttribute('aria-label', on ? 'Narration on (N to mute)' : 'Play narration (N)'); btn.title = btn.getAttribute('aria-label'); }
       btn.classList.toggle('off', !on);
       btn.classList.toggle('speaking', on && playing);
     }
@@ -84,7 +85,7 @@ window.Narration = (function(){
     pill.addEventListener('click', function(e){ e.stopPropagation(); unblock(); });
     ['pointerdown', 'keydown', 'touchend'].forEach(function(ev){ window.addEventListener(ev, unblock, true); });
 
-    /* a new card is in view: narrate it once the scrolling settles */
+    /* a new card is in view: narrate it once the scrolling settles (-1: the title page, which only has the welcome) */
     function cue(idx){
       if(idx === current && (playing || blocked)) return;
       current = idx;
@@ -94,7 +95,8 @@ window.Narration = (function(){
         queue = [];
         var intro = text(introParts(site));
         if(intro && !sessionStorage.getItem(INTRO)) queue.push(intro);   // instructions, once per visit
-        queue.push(itemFor(idx));
+        if(idx >= 0) queue.push(itemFor(idx));
+        if(!queue.length) return;
         if(blocked){ playing = false; return; }
         next();
       }, 450);
@@ -102,7 +104,10 @@ window.Narration = (function(){
     function toggle(){
       on = !on; localStorage.setItem(KEY, on ? 'on' : 'off');
       if(!on){ stopAll(); pill.hidden = true; blocked = false; }
-      else { var i = current; current = -1; if(i >= 0) cue(i); }
+      else {
+        if(o.title) sessionStorage.removeItem(INTRO);   // turning it on at the start always plays the welcome
+        var i = current; current = null; if(i !== null) cue(i);
+      }
       setUI();
     }
     if(btn) btn.addEventListener('click', function(e){ e.stopPropagation(); toggle(); });
@@ -113,23 +118,6 @@ window.Narration = (function(){
     setUI();
     return {cue: cue, stop: stopAll, toggle: toggle};
   }
-  /* the title pages: a button that turns narration on (or off) for the exhibit ahead */
-  function prompt(btn){
-    function setUI(){
-      var on = localStorage.getItem(KEY) === 'on';
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      btn.classList.toggle('off', !on);
-      btn.querySelector('span').textContent = on ? 'Audio narration on' : 'Turn on audio narration';
-    }
-    btn.addEventListener('click', function(e){
-      e.stopPropagation();
-      var on = localStorage.getItem(KEY) !== 'on';
-      localStorage.setItem(KEY, on ? 'on' : 'off');
-      if(on) sessionStorage.removeItem(INTRO);       // the instructions play when the exhibit starts
-      setUI();
-    });
-    setUI();
-  }
-  api.create = create; api.prompt = prompt;
+  api.create = create;
   return api;
 })();

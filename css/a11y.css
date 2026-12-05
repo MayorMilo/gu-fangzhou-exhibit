@@ -1,0 +1,29 @@
+/* Accessibility settings (js/a11y.js), shared by the classic and immersive pages */
+
+/* larger text: every size on the site is in rem, so this scales all of it */
+html.a11y-large{font-size:125%}
+
+/* dyslexia-friendly font */
+html.a11y-dyslexic body,html.a11y-dyslexic button,html.a11y-dyslexic input{font-family:"OpenDyslexic","Helvetica Neue",Helvetica,Arial,sans-serif}
+
+/* motion off: no animations or transitions (the scripts also stop the parallax and the camera glide) */
+html.a11y-still *,html.a11y-still *::before,html.a11y-still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+/* the menu on the title pages */
+.a11y-menu{position:fixed;z-index:60;top:1.1rem;right:1.2rem;font-size:.72rem}
+.a11y-open{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .95rem;border-radius:2rem;border:1px solid currentColor;
+  background:transparent;color:inherit;font:inherit;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;opacity:.85}
+.a11y-open:hover,.a11y-open[aria-expanded="true"]{opacity:1}
+.a11y-panel{position:absolute;right:0;top:calc(100% + .5rem);width:19rem;max-width:calc(100vw - 2.4rem);padding:.4rem 0;
+  background:#fff;color:#1c1c1b;border-radius:.8rem;box-shadow:0 12px 40px rgba(0,0,0,.25);text-shadow:none;letter-spacing:normal;text-transform:none}
+.a11y-panel[hidden]{display:none}
+.a11y-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 1.1rem;cursor:pointer}
+.a11y-row + .a11y-row{border-top:1px solid #e6e3dc}
+.a11y-txt b{display:block;font-size:.9rem;font-weight:600}
+.a11y-txt small{display:block;margin-top:.15rem;font-size:.75rem;color:#6b675f}
+.a11y-row input{position:absolute;opacity:0;width:1px;height:1px}
+.a11y-switch{flex:none;position:relative;width:2.5rem;height:1.4rem;border-radius:1rem;background:#cfcac0;transition:background .2s}
+.a11y-switch::after{content:"";position:absolute;top:.2rem;left:.2rem;width:1rem;height:1rem;border-radius:50%;background:#fff;transition:transform .2s}
+.a11y-row input:checked ~ .a11y-switch{background:#1c1c1b}
+.a11y-row input:checked ~ .a11y-switch::after{transform:translateX(1.1rem)}
+.a11y-row input:focus-visible ~ .a11y-switch{outline:2px solid #8a6d3b;outline-offset:2px}

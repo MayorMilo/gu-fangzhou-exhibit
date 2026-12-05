@@ -6,7 +6,7 @@
     return;
   }
   var track = $('track'), info = $('info'), stage = $('stage');
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = window.A11y ? A11y.still() : window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   $('heading').textContent = DATA.timeline.heading;
   $('dates').textContent = DATA.site.dates;
   $('home').href = 'index.html' + draftSuffix;
@@ -43,15 +43,29 @@
     stage.style.setProperty('--cx', CX + 'px');
     stage.style.setProperty('--row', row + 'px');
     // room for the text block: above the card row on desktop, between the year and the HUD on phones
-    infoMax = mobile ? h - 104 - (row + S * BIG / 2 + 52) - 8 : row - S / 2 - 26 - 100;
+    var topGap = Math.max(100, document.querySelector('.topbar').offsetHeight + 24);   // the top bar grows with larger text
+    infoMax = mobile ? h - 104 - (row + S * BIG / 2 + 52) - 8 : row - S / 2 - 26 - topGap;
     if(shown >= 0) fitInfo();
     draw();
   }
   function fitInfo(){
     var b = $('iBody'), inner = info.firstElementChild;
     info.classList.toggle('compact', infoMax < 175);
+    if(info.classList.contains('expanded')) return;
+    $('iMore').hidden = true; b.style.webkitLineClamp = 'none';
+    var cut = inner.offsetHeight > infoMax;
     for(var l = 16; l >= 1; l--){ b.style.webkitLineClamp = l; if(inner.offsetHeight <= infoMax) break; }
+    $('iMore').hidden = !(cut || b.scrollHeight > b.clientHeight + 1);   // the text was shortened: offer all of it
   }
+  /* "Read full text": the whole card in a panel that scrolls (wheel and swipes inside it scroll the text, not the timeline) */
+  function expand(open){
+    info.classList.toggle('expanded', open);
+    $('iMore').textContent = open ? 'Close full text' : 'Read full text';
+    $('iMore').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if(open){ $('iBody').style.webkitLineClamp = 'none'; info.scrollTop = 0; } else fitInfo();
+  }
+  $('iMore').addEventListener('click', function(e){ e.stopPropagation(); expand(!info.classList.contains('expanded')); });
+  function inPanel(e){ return info.classList.contains('expanded') && info.contains(e.target); }
 
   function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
 
@@ -86,6 +100,7 @@
     var by = $('bigYear'); by.classList.add('swap');
     setTimeout(function(){ by.textContent = c.year; by.classList.remove('swap'); }, first ? 0 : 120);
     function fill(){
+      if(info.classList.contains('expanded')) expand(false);
       $('iTitle').textContent = c.title; $('iBody').textContent = c.body;
       $('iCap').textContent = c.caption || '';
       $('iSrc').textContent = c.source ? 'Source: ' + c.source : '';
@@ -146,6 +161,7 @@
   function snapSoon(ms){ clearTimeout(snapTimer); snapTimer = setTimeout(snap, ms); }
 
   window.addEventListener('wheel', function(e){
+    if(inPanel(e)) return;
     e.preventDefault();
     var d = e.deltaY + e.deltaX;
     if(e.deltaMode === 1) d *= 32; else if(e.deltaMode === 2) d *= 400;
@@ -154,7 +170,7 @@
   }, {passive:false});
 
   var ty = null, tx = null, horiz = false;
-  window.addEventListener('touchstart', function(e){ ty = e.touches[0].clientY; tx = e.touches[0].clientX; horiz = false; clearTimeout(snapTimer); }, {passive:true});
+  window.addEventListener('touchstart', function(e){ if(inPanel(e)){ ty = null; return; } ty = e.touches[0].clientY; tx = e.touches[0].clientX; horiz = false; clearTimeout(snapTimer); }, {passive:true});
   window.addEventListener('touchmove', function(e){
     if(ty === null) return;
     var y = e.touches[0].clientY, x = e.touches[0].clientX, dy = ty - y, dx = tx - x;
@@ -166,6 +182,7 @@
   window.addEventListener('keydown', function(e){
     var t = e.target && e.target.tagName, onCtl = t === 'BUTTON' || t === 'A';
     if(onCtl && (e.key === ' ' || e.key === 'Enter')) return;
+    if(e.key === 'Escape' && info.classList.contains('expanded')){ expand(false); return; }
     var cur = Math.round(target);
     if(['ArrowDown','ArrowRight','PageDown',' '].indexOf(e.key) > -1){ e.preventDefault(); if(cur === n - 1) tryExit('end'); else goTo(cur + 1); }
     if(['ArrowUp','ArrowLeft','PageUp'].indexOf(e.key) > -1){ e.preventDefault(); if(cur === 0) tryExit('start'); else goTo(cur - 1); }
@@ -175,6 +192,7 @@
   $('next').addEventListener('click', function(){ var c = Math.round(target); if(c === n - 1) exitTo('end'); else goTo(c + 1); });
   $('prev').addEventListener('click', function(){ var c = Math.round(target); if(c === 0) tryExit('start'); else goTo(c - 1); });
   window.addEventListener('resize', layout);
+  if(document.fonts) document.fonts.addEventListener('loadingdone', layout);   // a web font (the dyslexia-friendly one) changes how much text fits
   window.addEventListener('pageshow', function(){ document.body.classList.remove('leaving'); });
   var hm = /^#(\d+|end)$/.exec(location.hash);
   if(hm){ pos = target = hm[1] === 'end' ? n - 1 : clamp(parseInt(hm[1], 10) - 1, 0, n - 1); }

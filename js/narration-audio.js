@@ -4,6 +4,7 @@ window.NARRATION_AUDIO = {
  "0bfedc00": "assets/audio/0bfedc00.m4a",
  "1c515adc": "assets/audio/1c515adc.m4a",
  "3c320463": "assets/audio/3c320463.m4a",
+ "5b2763c0": "assets/audio/5b2763c0.m4a",
  "5cbbdc41": "assets/audio/5cbbdc41.m4a",
  "5f76ee7a": "assets/audio/5f76ee7a.m4a",
  "847ebb56": "assets/audio/847ebb56.m4a",
@@ -12,6 +13,5 @@ window.NARRATION_AUDIO = {
  "c5a96596": "assets/audio/c5a96596.m4a",
  "c7891bf6": "assets/audio/c7891bf6.m4a",
  "ca2ee73e": "assets/audio/ca2ee73e.m4a",
- "e904f6e6": "assets/audio/e904f6e6.m4a",
- "eafd1bba": "assets/audio/eafd1bba.m4a"
+ "e904f6e6": "assets/audio/e904f6e6.m4a"
 };

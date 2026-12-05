@@ -16,9 +16,23 @@
 
   function fit(){      // trim the body only if the text block would collide with the top bar or the controls
     var b = $('iBody'), phone = innerWidth <= 760;
-    var max = phone ? innerHeight * 0.56 : innerHeight - 170;
+    var bar = document.querySelector('.top').offsetHeight + 24;          // the bars grow with larger text
+    var max = phone ? innerHeight * 0.56 : innerHeight - 2 * Math.max(85, bar);
+    if($('copy').classList.contains('expanded')) return;
+    $('iMore').hidden = true; b.style.webkitLineClamp = 'none';
+    var cut = $('copy').offsetHeight > max;
     for(var l = 18; l >= 2; l--){ b.style.webkitLineClamp = l; if($('copy').offsetHeight <= max) break; }
+    $('iMore').hidden = !(cut || b.scrollHeight > b.clientHeight + 1);   // the text was shortened: offer all of it
   }
+  /* "Read full text": the whole card in a panel that scrolls (wheel and swipes inside it scroll the text, not the journey) */
+  function expand(open){
+    var c = $('copy'); c.classList.toggle('expanded', open);
+    $('iMore').textContent = open ? 'Close full text' : 'Read full text';
+    $('iMore').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if(open){ $('iBody').style.webkitLineClamp = 'none'; c.scrollTop = 0; } else fit();
+  }
+  $('iMore').addEventListener('click', function(e){ e.stopPropagation(); expand(!$('copy').classList.contains('expanded')); });
+  function inPanel(e){ return $('copy').classList.contains('expanded') && $('copy').contains(e.target); }
   var swapTimer;
   function setActive(idx){
     var first = shown < 0; shown = idx;
@@ -28,6 +42,7 @@
     $('copy').classList.add('swap'); $('year').classList.add('swap');
     clearTimeout(swapTimer);
     swapTimer = setTimeout(function(){
+      if($('copy').classList.contains('expanded')) expand(false);
       $('iTitle').textContent = c.title; $('iBody').textContent = c.body; $('iCap').textContent = c.caption || '';
       $('iSrc').textContent = c.source ? 'Source: ' + c.source : '';
       $('year').textContent = c.year; fit();
@@ -83,13 +98,14 @@
   }
 
   window.addEventListener('wheel', function(e){
+    if(inPanel(e)) return;
     e.preventDefault();
     var d = e.deltaY + e.deltaX;
     if(e.deltaMode === 1) d *= 32; else if(e.deltaMode === 2) d *= 400;
     move(d / 420); snapSoon(130);
   }, {passive:false});
   var ty = null, tx = null;
-  window.addEventListener('touchstart', function(e){ ty = e.touches[0].clientY; tx = e.touches[0].clientX; clearTimeout(snapTimer); }, {passive:true});
+  window.addEventListener('touchstart', function(e){ if(inPanel(e)){ ty = null; return; } ty = e.touches[0].clientY; tx = e.touches[0].clientX; clearTimeout(snapTimer); }, {passive:true});
   window.addEventListener('touchmove', function(e){
     if(ty === null) return;
     var y = e.touches[0].clientY, x = e.touches[0].clientX, dy = ty - y, dx = tx - x;
@@ -99,6 +115,7 @@
   window.addEventListener('keydown', function(e){
     var tag = e.target && e.target.tagName;
     if((tag === 'BUTTON' || tag === 'A') && (e.key === ' ' || e.key === 'Enter')) return;
+    if(e.key === 'Escape' && $('copy').classList.contains('expanded')){ expand(false); return; }
     if(['ArrowDown','ArrowRight','PageDown',' '].indexOf(e.key) > -1){ e.preventDefault(); step(1); }
     if(['ArrowUp','ArrowLeft','PageUp'].indexOf(e.key) > -1){ e.preventDefault(); step(-1); }
     if(e.key === 'Home') target = 0;
@@ -107,6 +124,7 @@
   $('next').addEventListener('click', function(){ if(Math.round(target) === n - 1) exitTo('end'); else step(1); });
   $('prev').addEventListener('click', function(){ step(-1); });
   window.addEventListener('resize', layout);
+  if(document.fonts) document.fonts.addEventListener('loadingdone', layout);   // a web font (the dyslexia-friendly one) changes how much text fits
   window.addEventListener('pageshow', function(){ document.body.classList.remove('leaving'); });
 
   var hm = /^#(\d+|end)$/.exec(location.hash);
